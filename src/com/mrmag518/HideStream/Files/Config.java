@@ -26,30 +26,51 @@ public class Config {
     public static boolean       JOIN_HIDE;
     public static boolean       JOIN_USE_PERMS;
     public static int           JOIN_ONLINE_AMOUNT;
-    public static List<String>  JOIN_AFFECTED_WORLDS;
+    public static List<String>  JOIN_EXCLUDED_WORLDS;
     
     public static boolean       QUIT_HIDE;
     public static boolean       QUIT_USE_PERMS;
     public static int           QUIT_ONLINE_AMOUNT;
-    public static List<String>  QUIT_AFFECTED_WORLDS;
+    public static List<String>  QUIT_EXCLUDED_WORLDS;
     
     public static boolean       KICK_HIDE;
     public static boolean       KICK_USE_PERMS;
     public static int           KICK_ONLINE_AMOUNT;
-    public static List<String>  KICK_AFFECTED_WORLDS;
+    public static List<String>  KICK_EXCLUDED_WORLDS;
     
     public static boolean       DEATH_HIDE;
     public static boolean       DEATH_USE_PERMS;
     public static int           DEATH_ONLINE_AMOUNT;
-    public static List<String>  DEATH_AFFECTED_WORLDS;
+    public static List<String>  DEATH_EXCLUDED_WORLDS;
     
     public static void init() {
         reload(); load(); reload();
     }
     
+    private static List<String> getExcludedWorlds(String section) {
+        if (config.get(section + ".ExcludedWorlds") != null) {
+            List<?> raw = config.getList(section + ".ExcludedWorlds");
+            List<String> out = new ArrayList<>();
+            if (raw != null) for (Object o : raw) if (o != null) out.add(o.toString());
+            return out;
+        }
+        List<?> rawAffected = config.getList(section + ".AffectedWorlds");
+        if (rawAffected != null && !rawAffected.isEmpty()) {
+            List<String> affected = new ArrayList<>();
+            for (Object o : rawAffected) if (o != null) affected.add(o.toString());
+            List<String> excluded = new ArrayList<>();
+            for (World w : Bukkit.getServer().getWorlds()) {
+                if (!affected.contains(w.getName())) excluded.add(w.getName());
+            }
+            return excluded;
+        }
+        return new ArrayList<>();
+    }
+    
     private static void load() {
         config.options().header("If you need help with these settings, please visit\n"
-                + "https://dev.bukkit.org/projects/hidestream/pages/config-explanation \n");
+                + "https://dev.bukkit.org/projects/hidestream/pages/config-explanation\n"
+                + "ExcludedWorlds: worlds in this list are excluded (all other worlds are affected). Empty = all worlds affected.\n");
 
         config.addDefault("Enabled", true);
         config.addDefault("CheckForUpdates", true);
@@ -72,12 +93,7 @@ public class Config {
             config.addDefault(s + ".Permissions.UsePermissions", false);
             config.addDefault(s + ".Permissions.HideOnlyIfHasPermission", false);
             config.addDefault(s + ".Permissions.HideOnlyIfWithoutPermission", false);
-            
-            List<String> worlds = new ArrayList<>();
-            for(World w : Bukkit.getServer().getWorlds()) {
-                worlds.add(w.getName());
-            }
-            config.addDefault(s + ".AffectedWorlds", worlds);
+            config.addDefault(s + ".ExcludedWorlds", new ArrayList<String>());
         }
         
         getConfig().options().copyDefaults(true);
@@ -92,22 +108,22 @@ public class Config {
         JOIN_HIDE = config.getBoolean("Join.HideJoin");
         JOIN_USE_PERMS = config.getBoolean("Join.Permissions.UsePermissions");
         JOIN_ONLINE_AMOUNT = config.getInt("Join.NeedsToBeOnline");
-        JOIN_AFFECTED_WORLDS = (List<String>) config.getList("Join.AffectedWorlds");
+        JOIN_EXCLUDED_WORLDS = getExcludedWorlds("Join");
         
         QUIT_HIDE = config.getBoolean("Quit.HideQuit");
         QUIT_USE_PERMS = config.getBoolean("Quit.Permissions.UsePermissions");
         QUIT_ONLINE_AMOUNT = config.getInt("Quit.NeedsToBeOnline");
-        QUIT_AFFECTED_WORLDS = (List<String>) config.getList("Quit.AffectedWorlds");
+        QUIT_EXCLUDED_WORLDS = getExcludedWorlds("Quit");
         
         KICK_HIDE = config.getBoolean("Kick.HideKick");
         KICK_USE_PERMS = config.getBoolean("Kick.Permissions.UsePermissions");
         KICK_ONLINE_AMOUNT = config.getInt("Kick.NeedsToBeOnline");
-        KICK_AFFECTED_WORLDS = (List<String>) config.getList("Kick.AffectedWorlds");
+        KICK_EXCLUDED_WORLDS = getExcludedWorlds("Kick");
         
         DEATH_HIDE = config.getBoolean("Death.HideDeath");
         DEATH_USE_PERMS = config.getBoolean("Death.Permissions.UsePermissions");
         DEATH_ONLINE_AMOUNT = config.getInt("Death.NeedsToBeOnline");
-        DEATH_AFFECTED_WORLDS = (List<String>) config.getList("Death.AffectedWorlds");
+        DEATH_EXCLUDED_WORLDS = getExcludedWorlds("Death");
     }
     
     public static void reload() {

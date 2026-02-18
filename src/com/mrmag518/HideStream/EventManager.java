@@ -42,7 +42,7 @@ public class EventManager implements Listener {
         }
         Player p = event.getPlayer();
         
-        if(Config.JOIN_AFFECTED_WORLDS.isEmpty() || !Config.JOIN_AFFECTED_WORLDS.contains(p.getWorld().getName())) {
+        if(Config.JOIN_EXCLUDED_WORLDS.contains(p.getWorld().getName())) {
             return;
         }
         
@@ -91,7 +91,7 @@ public class EventManager implements Listener {
             }
             Player p = event.getPlayer();
             
-            if(Config.QUIT_AFFECTED_WORLDS.isEmpty() || !Config.QUIT_AFFECTED_WORLDS.contains(p.getWorld().getName())) {
+            if(Config.QUIT_EXCLUDED_WORLDS.contains(p.getWorld().getName())) {
                 return;
             }
 
@@ -134,7 +134,7 @@ public class EventManager implements Listener {
             }
             Player p = event.getPlayer();
             
-            if(Config.KICK_AFFECTED_WORLDS.isEmpty() || !Config.KICK_AFFECTED_WORLDS.contains(p.getWorld().getName())) {
+            if(Config.KICK_EXCLUDED_WORLDS.contains(p.getWorld().getName())) {
                 return;
             }
 
@@ -191,7 +191,7 @@ public class EventManager implements Listener {
         }
         Player p = event.getEntity();
         
-        if(Config.DEATH_AFFECTED_WORLDS.isEmpty() || !Config.DEATH_AFFECTED_WORLDS.contains(p.getWorld().getName())) {
+        if(Config.DEATH_EXCLUDED_WORLDS.contains(p.getWorld().getName())) {
             return;
         }
         

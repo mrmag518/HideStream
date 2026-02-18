@@ -1,3 +1,8 @@
+Version 3.10.1 (world blacklist)
+* World filtering is now a blacklist: all worlds are affected by default.
+* Replaced "x.AffectedWorlds" with "x.ExcludedWorlds": list worlds to EXCLUDE from join/quit/kick/death hiding. Empty list = all worlds. Old AffectedWorlds config is migrated automatically.
+* Built for Spigot 1.21.11.
+
 Version 3.10
 * Fixed the link in the header of the configuration file not working correctly.
 * Added multiworld support for each stream category.
