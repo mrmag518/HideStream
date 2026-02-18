@@ -1,6 +1,7 @@
 # Various folders/files.
 dist
 build
+target
 
 # NetBeans.
 nbproject
